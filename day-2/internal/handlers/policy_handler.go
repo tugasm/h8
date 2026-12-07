@@ -34,6 +34,7 @@ func (h *PolicyHandler) CreatePolicy(c echo.Context) error {
 	if err := c.Bind(&req); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid body payload"})
 	}
+
 	resp, err := h.uc.Create(c.Request().Context(), req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "error when create policy"})
