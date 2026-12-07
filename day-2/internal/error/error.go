@@ -1,0 +1,28 @@
+package error
+
+import (
+	"day-2/internal/models"
+	"errors"
+	"fmt"
+	"net/http"
+)
+
+type errMapping struct {
+	err      error
+	httpCode int
+	caseCode string
+}
+
+var errorMap = []errMapping{
+	{models.ErrInvalidPolicy, http.StatusBadRequest, "01"},
+	{models.ErrPolicyNotFound, http.StatusNotFound, "02"},
+}
+
+func ResolveError(err error) (int, string, string) {
+	for _, m := range errorMap {
+		if errors.Is(err, m.err) {
+			return m.httpCode, fmt.Sprintf("%d%s", m.httpCode, m.caseCode), err.Error()
+		}
+	}
+	return http.StatusInternalServerError, fmt.Sprintf("%d%s", http.StatusInternalServerError, "00"), "terjadi kesalahan pada server"
+}
