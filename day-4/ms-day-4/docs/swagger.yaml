@@ -1,0 +1,70 @@
+basePath: /
+definitions:
+  models.Policy:
+    properties:
+      HolderName:
+        type: string
+      cashValue:
+        type: integer
+      createdAt:
+        type: string
+      createdBy:
+        type: string
+      id:
+        type: integer
+      loanLimit:
+        type: integer
+      policyNo:
+        type: string
+      productName:
+        type: string
+      updatedAt:
+        type: string
+      updatedBy:
+        type: string
+    type: object
+  utils.Response-models_Policy:
+    properties:
+      data:
+        $ref: '#/definitions/models.Policy'
+      metadata: {}
+      responseCode:
+        type: string
+      responseMessage:
+        type: string
+    type: object
+host: localhost:8082
+info:
+  contact: {}
+  description: This is a sample server H8 server.
+  title: Policy API Documentation
+  version: "1.0"
+paths:
+  /api/v1/policies:
+    post:
+      consumes:
+      - application/json
+      description: Menerima body request untuk membuat data polis baru
+      parameters:
+      - description: Data polis baru
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.Policy'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/utils.Response-models_Policy'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Buat Polis Baru
+      tags:
+      - Policies
+swagger: "2.0"

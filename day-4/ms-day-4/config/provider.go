@@ -1,0 +1,34 @@
+package config
+
+import (
+	"log/slog"
+	"ms-day-4/utils"
+	"os"
+	"strings"
+
+	"github.com/spf13/viper"
+)
+
+func ProvideConfig() *Config {
+	v := viper.New()
+	v.SetConfigFile(utils.EnvFile) // env/env.yml
+	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
+	v.AutomaticEnv()
+	if err := v.ReadInConfig(); err != nil {
+		fatal("config: read env file", err)
+	}
+
+	var cfg Config
+	if err := v.Unmarshal(&cfg); err != nil {
+		fatal("config: unmarshal", err)
+	}
+	if mode := os.Getenv("APP_MODE"); mode != "" {
+		cfg.AppEnvMode.Mode = mode
+	}
+	return &cfg
+}
+
+func fatal(msg string, err error) {
+	slog.Error(msg, "err", err)
+	os.Exit(1)
+}

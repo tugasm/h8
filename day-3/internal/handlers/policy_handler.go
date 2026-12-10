@@ -4,6 +4,7 @@ import (
 	"context"
 	"day-3/internal/models"
 	"day-3/utils"
+	"fmt"
 	"net/http"
 
 	"github.com/labstack/echo/v4"
@@ -29,10 +30,25 @@ func (h *PolicyHandler) GetAllPolicies(c echo.Context) error {
 	return utils.RespondOK(c, http.StatusOK, res)
 }
 
+// CreatePolicy godoc
+// @Summary Buat Polis Baru
+// @Description Menerima body request untuk membuat data polis baru
+// @Tags Policies
+// @Accept json
+// @Produce json
+// @Param request body models.Policy true "Data polis baru"
+// @Success 201 {object} utils.Response[models.Policy]
+// @Failure 400 {object} map[string]any
+// @Router /api/v1/policies [post]
 func (h *PolicyHandler) CreatePolicy(c echo.Context) error {
 	var req models.Policy
 	if err := c.Bind(&req); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid body payload"})
+	}
+
+	if err := c.Validate(&req); err != nil {
+		fmt.Println(err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "validation error"})
 	}
 
 	resp, err := h.uc.Create(c.Request().Context(), req)

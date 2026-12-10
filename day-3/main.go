@@ -16,3 +16,11 @@ func main() {
 	}
 
 }
+
+// Step2 initiate swagger
+// -> go install github.com/swaggo/swag/cmd/swag@latest
+// -> go get -u github.com/swaggo/echo-swagger
+// -> go get -u github.com/swaggo/files
+
+// generate swagger / update swag documents
+//  -> swag init

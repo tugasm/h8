@@ -13,6 +13,7 @@ type Response[T any] struct {
 	ResponseCode    string `json:"responseCode"`
 	ResponseMessage string `json:"responseMessage"`
 	Data            T      `json:"data"`
+	Metadata        any    `json:"metadata, omitempty"`
 }
 
 func RespCode(status int, caseCode string) string {
@@ -28,6 +29,20 @@ func RespondError(c echo.Context, err error) error {
 		ResponseCode:    code,
 		ResponseMessage: msg,
 	})
+}
+
+func RespondBadRequest(c echo.Context, err error) error {
+	var metadata any
+	if field := ValidationErrors(err); field != nil {
+		metadata = map[string]any{"errors": field}
+	}
+	return SendErrorCode(c, http.StatusBadRequest, RespCode(http.StatusBadRequest, "00"), "Payload Tidak Valid", metadata)
+}
+func SendErrorCode(c echo.Context, status int, code, msg string, metadata any) error {
+	if msg == "" {
+		msg = http.StatusText(status)
+	}
+	return c.JSON(status, Response[any]{ResponseCode: code, ResponseMessage: msg, Metadata: metadata})
 }
 
 func RespondOK[T any](c echo.Context, status int, data T) error {
