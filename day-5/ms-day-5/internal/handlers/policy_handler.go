@@ -53,7 +53,7 @@ func (h *PolicyHandler) CreatePolicy(c echo.Context) error {
 
 	resp, err := h.uc.Create(c.Request().Context(), req)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "error when create policy"})
+		return utils.RespondError(c, err)
 	}
 
 	return c.JSON(http.StatusOK, resp)

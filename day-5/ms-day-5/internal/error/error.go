@@ -16,6 +16,7 @@ type errMapping struct {
 var errorMap = []errMapping{
 	{models.ErrInvalidPolicy, http.StatusBadRequest, "01"},
 	{models.ErrPolicyNotFound, http.StatusNotFound, "02"},
+	{models.ErrDuplicatePolicyNo, http.StatusConflict, "03"},
 }
 
 func ResolveError(err error) (int, string, string) {
