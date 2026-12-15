@@ -93,7 +93,7 @@ func (c *SSEConsumer) read(ctx context.Context, body io.Reader) error {
 
 func (c *SSEConsumer) handle(ctx context.Context, data string) {
 	var ev dto.LoanCreatedV1
-	if err := json.Unmarshal([]byte(data), &ev); err != nil || !ev.Valid() {
+	if err := json.Unmarshal([]byte(data), &ev); err != nil {
 		slog.Error("payload LoanCreated tidak valid, dilewati", "err", err, "data", data)
 		return
 	}

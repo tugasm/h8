@@ -25,7 +25,7 @@ type HTTP struct {
 
 // @host localhost:8082
 // @BasePath /
-func ProvideHttp(cfg *config.Config, logger *slog.Logger, policyHandler *handlers.PolicyHandler) *HTTP {
+func ProvideHttp(cfg *config.Config, logger *slog.Logger, policyHandler *handlers.PolicyHandler, loanHandler *handlers.LoanHandler, eventHandler *handlers.EventHandler) *HTTP {
 	e := echo.New()
 	e.Validator = utils.NewRequestValidator()
 	e.Use(
@@ -45,6 +45,9 @@ func ProvideHttp(cfg *config.Config, logger *slog.Logger, policyHandler *handler
 	v1 := e.Group("/api/v1")
 	v1.GET("/policies", policyHandler.GetAllPolicies)
 	v1.POST("/policies", policyHandler.CreatePolicy)
+
+	v1.POST("/loan", loanHandler.CreateLoan)
+	v1.GET("/events/loans", eventHandler.StreamLoanEvents)
 
 	return &HTTP{Router: e}
 }

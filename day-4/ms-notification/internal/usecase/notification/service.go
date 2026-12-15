@@ -44,11 +44,9 @@ func (s *Service) SendLoanConfirmation(ctx context.Context, ev dto.LoanCreatedV1
 
 // confirmationMessage : semua isi berasal dari payload event, tanpa memanggil Loan/Policy.
 func confirmationMessage(ev dto.LoanCreatedV1) string {
-	first := ev.Installments[0]
 	return fmt.Sprintf("Yth. %s, pinjaman polis %s sebesar Rp%d (%d bulan) disetujui. "+
 		"Angsuran ke-%d Rp%d jatuh tempo %s.",
-		ev.HolderName, ev.PolicyNo, ev.Principal, ev.TenorMonths,
-		first.InstallmentNo, first.Total, first.DueDate)
+		ev.HolderName, ev.PolicyNo)
 }
 
 func (s *Service) List(ctx context.Context) ([]dto.NotificationResponse, error) {
