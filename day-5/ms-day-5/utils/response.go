@@ -13,7 +13,7 @@ type Response[T any] struct {
 	ResponseCode    string `json:"responseCode"`
 	ResponseMessage string `json:"responseMessage"`
 	Data            T      `json:"data"`
-	Metadata        any    `json:"metadata, omitempty"`
+	Metadata        any    `json:"metadata,omitempty"`
 }
 
 func RespCode(status int, caseCode string) string {

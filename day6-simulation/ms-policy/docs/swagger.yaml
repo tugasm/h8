@@ -1,0 +1,189 @@
+definitions:
+  dto.CreatePolicyRequest:
+    properties:
+      cashValue:
+        type: integer
+      holderName:
+        maxLength: 100
+        type: string
+      policyNo:
+        maxLength: 30
+        type: string
+      productName:
+        maxLength: 60
+        type: string
+    required:
+    - cashValue
+    - holderName
+    - policyNo
+    - productName
+    type: object
+  dto.UpdatePolicyRequest:
+    properties:
+      cashValue:
+        type: integer
+      holderName:
+        maxLength: 100
+        type: string
+      productName:
+        maxLength: 60
+        type: string
+    required:
+    - cashValue
+    - holderName
+    - productName
+    type: object
+  models.Policy:
+    properties:
+      cashValue:
+        type: integer
+      createdAt:
+        type: string
+      createdBy:
+        type: string
+      holderName:
+        type: string
+      id:
+        type: integer
+      loanLimit:
+        type: integer
+      policyNo:
+        type: string
+      productName:
+        type: string
+      updatedAt:
+        type: string
+      updatedBy:
+        type: string
+    type: object
+  utils.Response-any:
+    properties:
+      data: {}
+      metadata: {}
+      responseCode:
+        type: string
+      responseMessage:
+        type: string
+    type: object
+  utils.Response-models_Policy:
+    properties:
+      data:
+        $ref: '#/definitions/models.Policy'
+      metadata: {}
+      responseCode:
+        type: string
+      responseMessage:
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /api/v1/policies:
+    post:
+      consumes:
+      - application/json
+      description: Menerima body request untuk membuat data polis baru
+      parameters:
+      - description: Data polis baru
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreatePolicyRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/utils.Response-models_Policy'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.Response-any'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/utils.Response-any'
+      summary: Buat Polis Baru
+      tags:
+      - Policies
+  /api/v1/policies/{id}:
+    get:
+      parameters:
+      - description: ID polis
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Response-models_Policy'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.Response-any'
+      summary: Detail Polis
+      tags:
+      - Policies
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID polis
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data polis
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdatePolicyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Response-models_Policy'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.Response-any'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.Response-any'
+      summary: Ubah Polis
+      tags:
+      - Policies
+  /api/v1/policies/by-number/{policyNo}:
+    get:
+      description: Dipakai ms-loan untuk validasi polis saat pengajuan pinjaman
+      parameters:
+      - description: Nomor polis
+        in: path
+        name: policyNo
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Response-models_Policy'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.Response-any'
+      summary: Detail Polis berdasarkan nomor polis
+      tags:
+      - Policies
+swagger: "2.0"

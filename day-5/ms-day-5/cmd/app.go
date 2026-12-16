@@ -25,18 +25,19 @@ type App struct {
 func InitApp(ctx context.Context) *App {
 	cfg := config.ProvideConfig()
 	log := logger.ProvideLogger(cfg)
+
 	db, err := infra.ProvideDB(ctx, cfg.Database)
 	if err != nil {
-		slog.Error("database not ready", "err", err)
+		slog.Error("database tidak terjangkau", "err", err)
 		os.Exit(1)
 	}
 
-	policyRepo := repo.NewPolicyRepo(db) //kosong karna belum konek ke database asli
+	policyRepo := repo.NewPolicyRepo(db)
 	policyUsecase := usecase.NewPolicyUsecase(policyRepo)
 	policyHandler := handlers.NewPolicyHandler(policyUsecase)
 
 	sse := broker.NewSSEBroker()
-	loanRepo := repo.NewLoanRepository() //kosong karna belum konek ke database asli
+	loanRepo := repo.NewLoanRepository() // masih in-memory; versi PostgreSQL di sesi 6
 	loanUsecase := usecase.NewService(loanRepo, sse)
 	loanHandler := handlers.NewLoanHandler(loanUsecase)
 	eventHandler := handlers.NewEventHandler(sse)

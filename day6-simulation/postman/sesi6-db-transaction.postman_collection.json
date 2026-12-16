@@ -1,0 +1,187 @@
+{
+  "info": {
+    "name": "Sesi 6 - DB Transaction (ms-loan & ms-policy)",
+    "description": "ms-policy di port 8081, ms-loan di port 8082. Jalankan keduanya dulu.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "policyUrl", "value": "http://localhost:8081" },
+    { "key": "loanUrl", "value": "http://localhost:8082" },
+    { "key": "policyNo", "value": "POL-001" }
+  ],
+  "item": [
+    {
+      "name": "0. Cek service",
+      "item": [
+        {
+          "name": "ms-policy health",
+          "request": { "method": "GET", "url": "{{policyUrl}}/health-check" }
+        },
+        {
+          "name": "ms-loan health",
+          "request": { "method": "GET", "url": "{{loanUrl}}/health-check" }
+        },
+        {
+          "name": "List polis",
+          "request": { "method": "GET", "url": "{{policyUrl}}/api/v1/policies" }
+        },
+        {
+          "name": "Polis by number",
+          "request": { "method": "GET", "url": "{{policyUrl}}/api/v1/policies/by-number/{{policyNo}}" }
+        }
+      ]
+    },
+    {
+      "name": "1. Pengajuan (transaksi)",
+      "item": [
+        {
+          "name": "Ajukan pinjaman - key baru tiap kirim (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNo\": \"{{policyNo}}\",\n  \"principal\": 5000000,\n  \"tenorMonths\": 12,\n  \"disbursementMethod\": \"TRANSFER\"\n}"
+            },
+            "url": "{{loanUrl}}/api/v1/loans",
+            "description": "Cek: 12 angsuran, angsuran 1-11 = 416666, angsuran 12 = 416674."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Idempotency",
+      "item": [
+        {
+          "name": "Ajukan dengan key demo-1 (kirim pertama)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "demo-1" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNo\": \"{{policyNo}}\",\n  \"principal\": 3000000,\n  \"tenorMonths\": 3,\n  \"disbursementMethod\": \"CASH\"\n}"
+            },
+            "url": "{{loanUrl}}/api/v1/loans",
+            "description": "Catat field data.id di respons."
+          }
+        },
+        {
+          "name": "Ulangi key demo-1 (id harus sama)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "demo-1" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNo\": \"{{policyNo}}\",\n  \"principal\": 3000000,\n  \"tenorMonths\": 3,\n  \"disbursementMethod\": \"CASH\"\n}"
+            },
+            "url": "{{loanUrl}}/api/v1/loans",
+            "description": "data.id sama dengan request sebelumnya; di DB tetap 1 baris untuk demo-1."
+          }
+        },
+        {
+          "name": "Tanpa Idempotency-Key (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNo\": \"{{policyNo}}\",\n  \"principal\": 3000000,\n  \"tenorMonths\": 3,\n  \"disbursementMethod\": \"CASH\"\n}"
+            },
+            "url": "{{loanUrl}}/api/v1/loans"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Kasus gagal",
+      "item": [
+        {
+          "name": "Payload tidak valid (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNo\": \"{{policyNo}}\",\n  \"principal\": 500000,\n  \"tenorMonths\": 40,\n  \"disbursementMethod\": \"OVO\"\n}"
+            },
+            "url": "{{loanUrl}}/api/v1/loans",
+            "description": "metadata.errors berisi principal (minimal 1000000), tenorMonths (maksimal 36), disbursementMethod (oneof)."
+          }
+        },
+        {
+          "name": "Polis tidak ditemukan (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNo\": \"POL-TIDAK-ADA\",\n  \"principal\": 3000000,\n  \"tenorMonths\": 3,\n  \"disbursementMethod\": \"CASH\"\n}"
+            },
+            "url": "{{loanUrl}}/api/v1/loans"
+          }
+        },
+        {
+          "name": "ms-policy mati (502)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNo\": \"{{policyNo}}\",\n  \"principal\": 3000000,\n  \"tenorMonths\": 3,\n  \"disbursementMethod\": \"CASH\"\n}"
+            },
+            "url": "{{loanUrl}}/api/v1/loans",
+            "description": "Matikan ms-policy (Ctrl+C) dulu, baru kirim."
+          }
+        },
+        {
+          "name": "Demo rollback lewat API (500)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "demo-rollback" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyNo\": \"{{policyNo}}\",\n  \"principal\": 5000000,\n  \"tenorMonths\": 12,\n  \"disbursementMethod\": \"TRANSFER\"\n}"
+            },
+            "url": "{{loanUrl}}/api/v1/loans",
+            "description": "Hanya bila baris demo `l.Installments[1].Principal = 0` sudah ditambahkan di loan_usecase.go. Cek: SELECT count(*) FROM tbl_loans WHERE idempotency_key = 'demo-rollback' → 0."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Event",
+      "item": [
+        {
+          "name": "Stream event LoanCreated (SSE)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "text/event-stream" }],
+            "url": "{{loanUrl}}/api/v1/events/loans",
+            "description": "Biarkan terbuka, lalu kirim pengajuan dari tab lain. Event muncul setelah commit."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -25,6 +25,9 @@ func ProvideConfig() *Config {
 	if mode := os.Getenv("APP_MODE"); mode != "" {
 		cfg.AppEnvMode.Mode = mode
 	}
+	if err := cfg.Validate(); err != nil {
+		fatal("config: validate", err)
+	}
 	return &cfg
 }
 

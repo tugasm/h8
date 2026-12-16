@@ -45,6 +45,8 @@ func ProvideHttp(cfg *config.Config, logger *slog.Logger, policyHandler *handler
 	v1 := e.Group("/api/v1")
 	v1.GET("/policies", policyHandler.GetAllPolicies)
 	v1.POST("/policies", policyHandler.CreatePolicy)
+	v1.GET("/policies/:id", policyHandler.GetPolicy)
+	v1.PUT("/policies/:id", policyHandler.UpdatePolicy)
 
 	v1.POST("/loan", loanHandler.CreateLoan)
 	v1.GET("/events/loans", eventHandler.StreamLoanEvents)

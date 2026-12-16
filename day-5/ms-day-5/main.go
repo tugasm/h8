@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"ms-day-5/cmd"
+	"net/http"
 	"os/signal"
 	"syscall"
 	"time"
@@ -12,24 +14,23 @@ import (
 const shutdownTimeout = 10 * time.Second
 
 func main() {
-
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
 	app := cmd.InitApp(ctx)
 	defer app.DB.Close()
 
-	addr := ":" + app.Config.AppEnvMode.Port // :8080
+	addr := ":" + app.Config.AppEnvMode.Port
 	go func() {
 		slog.Info("http server started", "addr", addr)
-		if err := app.Router.Start(addr); err != nil {
+		if err := app.Router.Start(addr); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			slog.Error("http server failed", "err", err)
 			stop()
 		}
 	}()
 
 	<-ctx.Done()
-	slog.Info("Shutting Down")
+	slog.Info("shutting down")
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
 	defer cancel()
